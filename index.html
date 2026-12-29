@@ -46,7 +46,7 @@ main{flex:1 0 auto;display:grid}
 #setup{display:grid;gap:28px;align-content:center}
 fieldset{border:0;margin:0;padding:0}legend{font-weight:800;font-size:20px;letter-spacing:-.02em;padding:0 0 12px}
 .pick1 label{position:relative;cursor:pointer;display:block}.pick1 input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
-#areas{display:grid;grid-template-rows:repeat(var(--rows,2),auto);grid-auto-flow:column;grid-auto-columns:104px;gap:12px 10px;overflow-x:auto;margin-inline:-20px;padding:4px 20px 12px;scroll-padding:20px;scrollbar-width:thin}
+#areas{display:grid;grid-template-columns:repeat(var(--cols,9),104px);gap:12px 10px;overflow-x:auto;margin-inline:-20px;padding:4px 20px 12px;scroll-padding:20px;scrollbar-width:thin}
 #regs{display:flex;gap:6px;overflow-x:auto;margin:0 -20px 14px;padding:3px 20px;scrollbar-width:none}#regs button{flex:none;min-height:44px;padding:8px 15px;border-radius:22px;font-size:15px}#regs [aria-pressed=true]{background:var(--k);color:var(--w)}
 #peek{margin-top:12px;font-size:15px;color:var(--g);line-height:1.55}#peek b{color:var(--pd)}
 #areas .bg{display:block;height:72px;border-radius:16px;overflow:hidden;transition:box-shadow .15s}#areas b{display:block;text-align:center;font-weight:600;font-size:14px;padding-top:6px;letter-spacing:-.02em}
@@ -57,7 +57,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:800;font-size:20px;lette
 #moods input:checked+span{background:var(--s2);box-shadow:inset 0 0 0 2px var(--p)}#moods input:checked+span b{color:var(--pd)}
 .cta{display:grid;gap:10px}
 @media(min-width:860px){#regs{margin-inline:0;padding-inline:3px}#moods{grid-template-columns:repeat(3,minmax(0,1fr))!important}#moods span{padding:12px 14px}#hero{grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:48px;padding-block:28px 72px}.art{margin:0;border-radius:36px;padding-top:56px;min-height:0;height:clamp(600px,calc(100vh - 116px),780px);position:sticky;top:88px;align-self:start}
-#areas{grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:6px;overflow:visible}.cta{grid-template-columns:1.3fr 1fr}}
+#areas{grid-template-columns:repeat(5,minmax(0,1fr));margin:0;padding:6px;overflow:visible}.cta{grid-template-columns:1.3fr 1fr}}
 #recent{padding-bottom:56px}#rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:12px;margin-top:16px}
 #rlist button{justify-content:flex-start;text-align:left;padding:12px;gap:14px;border-radius:20px}#rlist .bg{width:72px;height:72px;border-radius:14px;overflow:hidden;flex:none}#rlist small{display:block;font-weight:500;color:var(--g);font-size:14px;margin-top:4px}
 #how{background:var(--s);padding-block:64px}#how h2{text-align:center}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px;margin-top:32px}
@@ -486,7 +486,7 @@ const SOLO=[['하루','시끄러운 곳보다 조용한 골목이 좋아요','#4
 const AZ='0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'; // 링크에 쓰는 동네 번호
 const ALL=[...Array(16).keys()];
 const $=i=>document.getElementById(i),AR=()=>AREAS[S.ar][0];
-let S={v:'home',ar:0,m:0,a:null,b:null,i:0,h:[],ch:null,solo:null};
+let S={v:'home',ar:AREAS.findIndex(a=>a[0]==='강남'),m:0,a:null,b:null,i:0,h:[],ch:null,solo:null};
 const store=(k,v,s=localStorage)=>{try{if(v===undefined)return JSON.parse(s.getItem(k));s.setItem(k,JSON.stringify(v))}catch{return null}};
 const pic=i=>`<svg class="ic" viewBox="0 0 256 256" aria-hidden="true">${ICON[K(i)[4]]}</svg>`;
 const has=(n,i)=>n>>(15-i)&1,num=a=>a.reduce((n,i)=>n|1<<(15-i),0);
@@ -515,7 +515,7 @@ const show=v=>{S.v=v;for(const e of document.querySelectorAll('section'))e.hidde
 const talk=(el,face,mood,text,body,fc)=>{$(el).textContent=text;const e=$(face);e.innerHTML=pin(mood,body,fc);e.classList.remove('hop');void e.offsetWidth;e.classList.add('hop')};
 const home=()=>{const i=S.ar;$('hbg').innerHTML=scene(i);$('hbg').style.setProperty('--sky',SCENES[i][0]);const t=$('home').querySelector('.art>p');$('hbg').style.setProperty('--fade',t.offsetTop+t.offsetHeight+8+'px');talk('hsay','hpin',['wink','happy'][i%2],HELLO[i])};
 const peek=()=>{$('peek').innerHTML='<b>이런 카드가 나와요</b> · '+[0,4,8,12,1,5,9].map(i=>K(i)[0]).join(', ')+' 등 16장'};
-const region=r=>{for(const[i,b]of[...$('regs').children].entries())b.setAttribute('aria-pressed',i===r);let n=0;[...$('areas').children].forEach((e,i)=>{e.hidden=AREAS[i][2]!==r;n+=!e.hidden});$('areas').style.setProperty('--rows',n>15?3:n>6?2:1);$('areas').scrollLeft=0};
+const region=r=>{for(const[i,b]of[...$('regs').children].entries())b.setAttribute('aria-pressed',i===r);let n=0;for(const e of $('areas').children){e.hidden=AREAS[+e.querySelector('input').value][2]!==r;n+=!e.hidden}$('areas').style.setProperty('--cols',Math.ceil(n/(n>15?3:n>6?2:1)));const on=AREAS[S.ar][2]===r&&$('ar'+S.ar).parentNode;$('areas').scrollLeft=on?Math.max(0,on.offsetLeft-$('areas').offsetLeft-110):0};
 const recents=()=>{const r=(store('eodi.recent2')||[]).filter(x=>AREAS[x.ar]&&/^r-/.test(x.h));$('recent').hidden=!r.length;$('rlist').innerHTML=r.map((x,n)=>`<button data-n="${n}"><span class="bg">${scene(x.ar)}</span><span>${AREAS[x.ar][0]}<small></small></span></button>`).join('');r.forEach((x,n)=>{$('rlist').children[n].querySelector('small').textContent=`${x.t} · ${+x.sc}% 일치`;$('rlist').children[n].onclick=()=>{route('#'+x.h,1);S.solo=SOLO[x.solo]?x.solo:null;show('result')}})};
 function draw(){const v=S.v;store('eodi.now2',S,window.sessionStorage);
  $('nav').innerHTML=v==='home'?'':v==='swipe'?`<span class="dim">${S.i+1} / 16</span>`:'처음으로';$('nav').disabled=v==='home'||v==='swipe';
@@ -580,7 +580,8 @@ $('save').onclick=async()=>{if(!blob)return say('티켓을 만드는 중이에�
  if(!own())return say('그림을 길게 눌러 저장하세요.');const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=f;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4e3)};
 
 // ── 버튼 ──
-$('areas').innerHTML=AREAS.map((a,i)=>`<label><input type="radio" id="ar${i}" name="ar" value="${i}"><span class="bg">${scene(i)}</span><b>${a[0]}</b></label>`).join('');
+const ORDER=AREAS.map((a,i)=>i).sort((x,y)=>AREAS[x][0].localeCompare(AREAS[y][0],'ko')); // 보이는 순서만 가나다순 (번호는 공유 링크에 쓰이므로 그대로)
+$('areas').innerHTML=ORDER.map(i=>[AREAS[i],i]).map(([a,i])=>`<label><input type="radio" id="ar${i}" name="ar" value="${i}"><span class="bg">${scene(i)}</span><b>${a[0]}</b></label>`).join('');
 $('regs').innerHTML=REGION.map((r,i)=>`<button type="button" data-r="${i}">${r}</button>`).join('');
 $('moods').innerHTML=MOODS.map((t,i)=>`<label><input type="radio" id="m${i}" name="m" value="${i}"><span><b>${t}</b><small>${MSUB[i]}</small></span></label>`).join('');
 $('who3').innerHTML=SOLO.map((s,i)=>`<button data-i="${i}">${pin(['wink','happy','wink'][i],s[2])}<span>${s[0]}<small>${s[1]}</small></span></button>`).join('');
